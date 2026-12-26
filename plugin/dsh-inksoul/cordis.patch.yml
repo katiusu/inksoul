@@ -1,0 +1,9 @@
+# InkSoul writing plugin: one bundle layer that inserts the plugin row.
+- insert:
+    - id: inksoul
+      name: dsh-inksoul
+      config:
+        defaultStyle: webnovel-light
+        unrestricted: true
+        maxTokens: 8192
+        timeoutMs: 180000
