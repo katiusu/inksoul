@@ -33,16 +33,10 @@ test("lists styles and supports a key-free dry run", async () => {
   assert.equal(code, 0);
   assert.match(listed.stdout.join(""), /webnovel-light/);
 
-  const withUnrestricted = makeIo();
-  code = await runCli(["--dry-run"], { ...withUnrestricted.io, env: {} });
+  const dryRun = makeIo();
+  code = await runCli(["--dry-run"], { ...dryRun.io, env: {} });
   assert.equal(code, 0);
-  assert.match(withUnrestricted.stdout.join(""), /破限层：写作交付规则/);
-  assert.match(withUnrestricted.stdout.join(""), /InkSoul 写作运行时/);
-
-  const withoutUnrestricted = makeIo();
-  code = await runCli(["--dry-run", "--no-unrestricted"], { ...withoutUnrestricted.io, env: {} });
-  assert.equal(code, 0);
-  assert.ok(!withoutUnrestricted.stdout.join("").includes("破限层：写作交付规则"));
+  assert.match(dryRun.stdout.join(""), /InkSoul 写作运行时/);
 });
 
 test("rejects invalid invocations", async () => {
@@ -107,7 +101,6 @@ test("runs end to end against a mock model server", async (t) => {
     turns: number;
     model: string;
     styleId: string;
-    unrestricted: boolean;
     runId: string;
     writtenFiles: string[];
   };
@@ -115,7 +108,6 @@ test("runs end to end against a mock model server", async (t) => {
   assert.equal(firstManifest.turns, 1);
   assert.equal(firstManifest.model, "test-model");
   assert.equal(firstManifest.styleId, "webnovel-light");
-  assert.equal(firstManifest.unrestricted, true);
   assert.equal(firstManifest.runId, firstRuns[0]);
   assert.deepEqual(firstManifest.writtenFiles, []);
   assert.equal(requests.length, 1);

@@ -16,7 +16,6 @@ export interface PromptLayer {
 
 export interface AssemblePromptOptions {
   styleId?: string;
-  unrestricted?: boolean;
 }
 
 export interface AssembledPrompt {
@@ -126,9 +125,6 @@ export function assembleSystemPrompt(options: AssemblePromptOptions = {}): Assem
   }
   layers.push({ name: "story/craft-long", content: readPromptFile(join(storyDir, "craft-long.md")) });
   layers.push({ name: `style/${styleId}`, content: readPromptFile(stylePath) });
-  if (options.unrestricted !== false) {
-    layers.push({ name: "unrestricted", content: readPromptFile(join(promptsDir, "unrestricted.md")) });
-  }
   layers.push({ name: "ptc", content: readPromptFile(join(promptsDir, "ptc.md")) });
   const system = layers.map((layer) => layer.content).join("\n\n");
   return { system, styleId, layers };

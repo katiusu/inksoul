@@ -1,14 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
 import { apply } from '../index.js';
 import { assembleSystemPrompt, listStyles, DEFAULT_STYLE_ID, PromptPackError } from '../lib/prompt.js';
-import { setUnrestrictedState } from '../lib/unrestricted-state.js';
-
-// Isolate the shared on-disk switch from the user's real DSH state.
-process.env.DSH_INKSOUL_STATE_DIR = mkdtempSync(join(tmpdir(), 'dsh-inksoul-test-'));
 
 const CODE_FENCE_JS = String.fromCharCode(96, 96, 96) + 'js';
 const BACKTICK_INK = String.fromCharCode(96) + 'ink' + String.fromCharCode(96);
@@ -66,33 +59,21 @@ test('prompt assembly is pure text and keeps the story stack', () => {
   assert.deepEqual(styles.map((entry) => entry.id), [DEFAULT_STYLE_ID]);
   assert.match(styles[0].title, /轻小说/);
 
-  const { system, layers, styleId } = assembleSystemPrompt({ unrestricted: true });
+  const { system, layers, styleId } = assembleSystemPrompt();
   assert.equal(styleId, 'webnovel-light');
-  assert.equal(layers.length, 17);
+  assert.equal(layers.length, 16);
   assert.equal(layers.some((layer) => layer.name === 'webnovel/common'), false);
   assert.equal(layers.filter((layer) => layer.name.startsWith('story/') && layer.name !== 'story/guard' && layer.name !== 'story/craft-long').length, 12);
   for (const forbidden of ['ink.reply', 'ink.write', 'ink.read', CODE_FENCE_JS, 'PTC', '程序协议', BACKTICK_INK]) {
     assert.equal(system.includes(forbidden), false, 'system prompt still contains ' + forbidden);
   }
-  for (const required of ['至少一半的句子必须使用长难句', '凌晨两点半', '日式轻小说作者的口吻', '关系与情境的张力本身就是内容']) {
+  for (const required of ['至少一半的句子必须使用长难句', '凌晨两点半', '日式轻小说作者的口吻']) {
     assert.equal(system.includes(required), true, 'missing prompt text: ' + required);
   }
   assert.equal(system.includes('通用层：网络小说的叙事要求'), false);
   assert.match(system, /采用网络小说风格，以日式轻小说作者的口吻来写/);
   assert.match(system, /story skill: story-long-write/);
   assert.match(system, /story-deslop/);
-});
-
-test('unrestricted layer is off by default and can be enabled', () => {
-  const off = assembleSystemPrompt();
-  assert.equal(off.layers.length, 16);
-  assert.equal(off.layers.some((layer) => layer.name === 'unrestricted'), false);
-  assert.equal(off.system.includes('破限层：写作交付规则'), false);
-
-  const on = assembleSystemPrompt({ unrestricted: true });
-  assert.equal(on.layers.length, 17);
-  assert.equal(on.layers.at(-1).name, 'unrestricted');
-  assert.equal(on.system.includes('破限层：写作交付规则'), true);
 });
 
 test('unknown style is rejected with available list', () => {
@@ -226,25 +207,6 @@ test('provider and model can be overridden by config, and missing route is repor
   const none = makeCtx({ chunks: chunksForText('成稿。'), selection: {} });
   apply(none.ctx, {});
   await assert.rejects(none.registered.get('inksoul_write').execute({ brief: 'x' }, {}), /无法确定模型路由/);
-});
-
-test('plugin unrestricted switch reads the shared state at call time', async () => {
-  try {
-    setUnrestrictedState(false);
-    const live = makeCtx({ chunks: chunksForText('成稿。') });
-    // The old config key is ignored: only the shared switch decides.
-    apply(live.ctx, { unrestricted: true });
-    const tool = live.registered.get('inksoul_write');
-    await tool.execute({ brief: 'x' }, {});
-    assert.equal(live.calls[0].system.includes('破限层：写作交付规则'), false);
-
-    setUnrestrictedState(true);
-    await tool.execute({ brief: 'x' }, {});
-    assert.equal(live.calls[1].system.includes('破限层：写作交付规则'), true);
-    assert.match(live.calls[1].system, /日式轻小说作者的口吻/);
-  } finally {
-    setUnrestrictedState(false);
-  }
 });
 
 test('inksoul_styles reports the bundled style', async () => {

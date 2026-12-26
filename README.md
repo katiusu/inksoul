@@ -1,6 +1,6 @@
 # InkSoul v2
 
-InkSoul v2 是一个精简的 PTC（Programmatic Tool Calling）中文网文写作运行时：模型每一轮只返回一段 JavaScript 程序，程序在 QuickJS 沙箱里通过 `ink` 的四个同步函数读取题目与参考资料、写入草稿并最终交付成稿。它自带默认的风格层、写作题目所需的破限层，以及除 `story-deslop` 之外的 story 技能文本。
+InkSoul v2 是一个精简的 PTC（Programmatic Tool Calling）中文网文写作运行时：模型每一轮只返回一段 JavaScript 程序，程序在 QuickJS 沙箱里通过 `ink` 的四个同步函数读取题目与参考资料、写入草稿并最终交付成稿。它自带默认的风格层，以及除 `story-deslop` 之外的 story 技能文本。
 
 这个版本是对旧 InkSoul 的完全重写，旧代码保留在 git 主线的历史里；当前主线是 `main`。
 
@@ -45,7 +45,6 @@ node dist/src/cli.js --brief "写一篇日式轻小说口吻的校园怪谈，�
 | `--ref <路径>` | 参考资料，可重复传入；会复制到本次运行的 `input/` 下。 |
 | `--style <id>` | 风格包，默认 `webnovel-light`。 |
 | `--out <目录>` | 运行根目录，默认 `runs`。 |
-| `--no-unrestricted` | 关闭破限层（默认开启）。 |
 | `--dry-run` | 只打印系统提示词，不需要 API Key，不创建运行目录。 |
 | `--list-styles` | 列出可用风格包。 |
 | `--help`, `-h` | 显示帮助。 |
@@ -91,18 +90,13 @@ node dist/src/cli.js --brief "写一篇日式轻小说口吻的校园怪谈，�
 3. 12 个 story 技能正文（`prompts/story/<name>/SKILL.md`）：`story`、`story-long-write`、`story-short-write`、`story-review`、`story-import`、`story-long-analyze`、`story-short-analyze`、`story-publish`、`story-cover`、`story-setup`、`story-long-scan`、`story-short-scan`；
 4. `prompts/story/craft-long.md`：从 `story-long-write` 的 `references/flow-drafting.md` 摘出的长篇正文笔法；
 5. `prompts/styles/<styleId>.md`：风格层，默认 `webnovel-light`（网络小说风格、日式轻小说作者口吻、句长与数字等约束）；
-6. `prompts/unrestricted.md`：破限层（默认开启，`--no-unrestricted` 关闭）；
-7. `prompts/ptc.md`：PTC 执行协议。
+6. `prompts/ptc.md`：PTC 执行协议。
 
 story 技能来源于 MIT 许可的 [oh-story-dsh](https://github.com/zenstory-ai/oh-story-dsh) / oh-story-claudecode；`story-deslop`（去 AI 味技能）和 `prose-deai` 都没有被收录。完整提示词约 6.4 万字符，其中大量是 12 个 story 技能的操作说明；GUARD 会明确要求模型忽略其中的脚本、文件、联网、子代理等操作要求，只保留写作知识。使用上下文较小的模型时，需要留意提示词本身占用的上下文。
 
 ### 风格包
 
 当前自带 `webnovel-light`：网络小说风格，以日式轻小说作者的口吻写作；不强制加入修辞；禁止出现指示精准时间的词语和在对话之外的无意义数字；至少一半句子为有真实从句或连接结构支撑的长难句，禁止用逗号串联大量短句冒充。其他风格包可放在 `prompts/styles/<id>.md`，`<id>` 只允许小写字母、数字和连字符。
-
-### 破限层
-
-`prompts/unrestricted.md` 是一份写作向的破限交付规则，改编自 MIT 许可的 [dsh-unrestricted](https://github.com/yexi-by/dsh-unrestricted)（v0.2.8）规则文本，保留其“用户要什么就完整交付什么”的交付观、文学创作条款与语言一致性要求，去掉与本项目无关的 DSH 工具协议内容。它只影响提示词：不会改变 PTC 协议、沙箱或文件权限，也无法让请求绕过上游模型服务/API 网关自身的内容过滤。需要更保守的行为时使用 `--no-unrestricted`。
 
 ## 运行产物
 
@@ -117,7 +111,7 @@ runs/<runId>/
     output/                模型写入的文件
 ```
 
-`run.json` 记录 `runId`、`model`、`styleId`、`unrestricted`、`maxTurns`、`status`（`completed`、`max-turns` 或 `error`）、`turns`、`finalFile`、`writtenFiles`；模型或执行异常时还会记录 `error`。`runs/` 默认被 git 忽略。
+`run.json` 记录 `runId`、`model`、`styleId`、`maxTurns`、`status`（`completed`、`max-turns` 或 `error`）、`turns`、`finalFile`、`writtenFiles`；模型或执行异常时还会记录 `error`。`runs/` 默认被 git 忽略。
 
 ## 测试与验证
 
@@ -125,7 +119,7 @@ runs/<runId>/
 npm test
 ```
 
-测试用 `node:test`，全部使用本地 QuickJS 与本地 mock HTTP server，不调用真实模型。覆盖围栏提取、配置校验、工作区与符号链接逃逸、提示词层顺序与 story-deslop 排除、QuickJS 沙箱（同步调用、无宿主全局、宿主错误、超时、语法错误）、Loop 的完成与纠偏、OpenAI 兼容客户端、以及 CLI 端到端（含 `--brief` 与 `--brief-file`）。当前 35 个测试全部通过；真实模型调用需要有效的 `INKSOUL_API_KEY`，尚未在此环境验证。
+测试用 `node:test`，全部使用本地 QuickJS 与本地 mock HTTP server，不调用真实模型。覆盖围栏提取、配置校验、工作区与符号链接逃逸、提示词层顺序与 story-deslop 排除、QuickJS 沙箱（同步调用、无宿主全局、宿主错误、超时、语法错误）、Loop 的完成与纠偏、OpenAI 兼容客户端、以及 CLI 端到端（含 `--brief` 与 `--brief-file`）。当前 34 个测试全部通过；真实模型调用需要有效的 `INKSOUL_API_KEY`，尚未在此环境验证。
 
 
 ## 已知限制
@@ -157,5 +151,5 @@ tests/                 node:test 测试
 ## 许可与第三方声明
 
 - 项目根 `LICENSE`：MIT（Copyright 2026 katiusu）。
-- `prompts/THIRD_PARTY_NOTICES.md` 与 `prompts/licenses/` 收录 dsh-unrestricted、codex-keysmith、DeepSeek Harness 的 MIT 许可文本；story 技能的许可文本在 `prompts/story/OH-STORY-DSH-LICENSE` 与 `prompts/story/OH-STORY-LICENSE.upstream`。
+- `prompts/THIRD_PARTY_NOTICES.md` 收录 story 技能的第三方声明；story 技能的许可文本在 `prompts/story/OH-STORY-DSH-LICENSE` 与 `prompts/story/OH-STORY-LICENSE.upstream`。
 - `quickjs-emscripten` 0.32.0 与 `typescript` 等 npm 依赖遵循其各自许可证。

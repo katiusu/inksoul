@@ -2,7 +2,6 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { assembleSystemPrompt } from '../dsh-inksoul/lib/prompt.js';
-import { isUnrestrictedEnabled } from '../dsh-inksoul/lib/unrestricted-state.js';
 
 export const name = 'inksoul-preset-prompt';
 export const inject = ['systemPrompt'];
@@ -32,8 +31,7 @@ function readPrompt(name) {
  */
 export function buildInkSoulPreset(options = {}) {
   const styleId = options.styleId ?? DEFAULT_STYLE_ID;
-  const unrestricted = options.unrestricted === true;
-  const assembly = assembleSystemPrompt({ styleId, unrestricted });
+  const assembly = assembleSystemPrompt({ styleId });
   const agentLead = readPrompt('agent.md');
   const persona = [agentLead, assembly.system].join('\n\n');
   const policy = readPrompt('policy.md');
@@ -48,17 +46,7 @@ export function buildInkSoulPreset(options = {}) {
 
 export function apply(ctx, config = {}) {
   const options = config === null || typeof config !== 'object' ? {} : config;
-  const styleId = options.styleId ?? DEFAULT_STYLE_ID;
-  const agentLead = readPrompt('agent.md');
-  const policy = readPrompt('policy.md');
-
-  // Validate the style at load time. The persona itself is rebuilt on every
-  // prompt assembly so the shared visual switch applies without a restart.
-  assembleSystemPrompt({ styleId, unrestricted: false });
-  const persona = () => [
-    agentLead,
-    assembleSystemPrompt({ styleId, unrestricted: isUnrestrictedEnabled() }).system,
-  ].join('\n\n');
+  const { persona, policy } = buildInkSoulPreset(options);
 
   // Empty text is dropped at render; this removes the harness identity line for
   // InkSoul sessions while leaving the rest of the prompt stack intact.

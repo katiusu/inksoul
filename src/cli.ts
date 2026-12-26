@@ -32,7 +32,6 @@ interface ParsedArgs {
   refs: string[];
   style: string;
   out: string;
-  unrestricted: boolean;
   dryRun: boolean;
   listStyles: boolean;
   help: boolean;
@@ -41,9 +40,9 @@ interface ParsedArgs {
 const USAGE = `InkSoul v2 — 最小 PTC 写作代理
 
 用法:
-  inksoul --brief <text> [--ref <file>]... [--style <id>] [--out <dir>] [--no-unrestricted]
-  inksoul --brief-file <path> [--ref <file>]... [--style <id>] [--out <dir>] [--no-unrestricted]
-  inksoul --dry-run [--style <id>] [--no-unrestricted]
+  inksoul --brief <text> [--ref <file>]... [--style <id>] [--out <dir>]
+  inksoul --brief-file <path> [--ref <file>]... [--style <id>] [--out <dir>]
+  inksoul --dry-run [--style <id>]
   inksoul --list-styles
   inksoul --help
 
@@ -53,7 +52,6 @@ const USAGE = `InkSoul v2 — 最小 PTC 写作代理
   --ref <file>          参考文件，可重复
   --style <id>          风格包，默认 webnovel-light
   --out <dir>           运行输出根目录，默认 runs
-  --no-unrestricted     关闭破限层
   --dry-run             只打印系统提示词，不调用模型、不建工作区
   --list-styles         列出可用风格
   --help, -h            显示帮助
@@ -80,7 +78,6 @@ function parseArgs(argv: string[]): ParsedArgs {
     refs: [],
     style: DEFAULT_STYLE_ID,
     out: "runs",
-    unrestricted: true,
     dryRun: false,
     listStyles: false,
     help: false,
@@ -97,9 +94,6 @@ function parseArgs(argv: string[]): ParsedArgs {
         break;
       case "--dry-run":
         parsed.dryRun = true;
-        break;
-      case "--no-unrestricted":
-        parsed.unrestricted = false;
         break;
       case "--brief":
         parsed.brief = readOptionValue(argv, i, arg);
@@ -159,7 +153,7 @@ export async function runCli(argv: string[], io: CliIo): Promise<number> {
     if (args.brief !== undefined && args.briefFile !== undefined) {
       throw new UsageError("--brief and --brief-file cannot be used together");
     }
-    const prompt = assembleSystemPrompt({ styleId: args.style, unrestricted: args.unrestricted });
+    const prompt = assembleSystemPrompt({ styleId: args.style });
     if (args.dryRun) {
       io.stdout(prompt.system.endsWith("\n") ? prompt.system : `${prompt.system}\n`);
       return 0;
@@ -183,7 +177,6 @@ export async function runCli(argv: string[], io: CliIo): Promise<number> {
       runId: workspace.runId,
       model: config.model,
       styleId: prompt.styleId,
-      unrestricted: args.unrestricted,
       maxTurns: config.maxTurns,
     };
     let result;

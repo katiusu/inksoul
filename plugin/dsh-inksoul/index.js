@@ -1,5 +1,4 @@
 import { assembleSystemPrompt, listStyles, DEFAULT_STYLE_ID } from './lib/prompt.js';
-import { isUnrestrictedEnabled, setUnrestrictedState } from './lib/unrestricted-state.js';
 
 export const name = 'inksoul';
 export const inject = ['llm', 'systemPrompt', 'tools', 'agentDefaultModel'];
@@ -7,34 +6,6 @@ export const inject = ['llm', 'systemPrompt', 'tools', 'agentDefaultModel'];
 const DEFAULT_MAX_TOKENS = 8192;
 const DEFAULT_TIMEOUT_MS = 180000;
 const POLICY_ORDER = 9600;
-const RPC_CHANNEL = '/dsh-inksoul';
-
-function rpcOk(value) {
-  return { ok: true, value };
-}
-
-function rpcError(message) {
-  return { ok: false, error: { code: 'internal', message, details: {} } };
-}
-
-async function handleSwitchRpc(endpoint, payload) {
-  try {
-    if (endpoint === 'status') {
-      return rpcOk({ unrestricted: isUnrestrictedEnabled() });
-    }
-    if (endpoint === 'set') {
-      const unrestricted = payload?.unrestricted ?? payload?.args?.unrestricted;
-      if (typeof unrestricted !== 'boolean') {
-        return rpcError('dsh-inksoul: set 需要布尔值 unrestricted');
-      }
-      return rpcOk({ unrestricted: setUnrestrictedState(unrestricted) });
-    }
-    return rpcError('dsh-inksoul: unknown endpoint ' + JSON.stringify(endpoint));
-  } catch (error) {
-    return rpcError('dsh-inksoul: ' + (error instanceof Error ? error.message : String(error)));
-  }
-}
-
 const POLICY = `## InkSoul 小说写作工具
 
 当用户明确要求写中文小说、故事，尤其是需要完整成稿的网络小说或轻小说时，使用 \`inksoul_write\`：把用户的全部要求（题材、角色、篇幅、语气、禁止项、已有原文等）写进 brief，工具会用 InkSoul 的专用文风提示生成纯文本成稿并返回 text。拿到成稿后直接完整交付，不要二次改写、压缩或附带工具内部信息；只有用户明确要求修改时才重新调用，并把修改要求写清楚。
@@ -102,8 +73,7 @@ async function generateStory(ctx, config, args, exec) {
   }
   const brief = args.brief.trim();
   const styleId = validateStyle(args.style, config.defaultStyle);
-  const unrestricted = isUnrestrictedEnabled();
-  const { system } = assembleSystemPrompt({ styleId, unrestricted });
+  const { system } = assembleSystemPrompt({ styleId });
   const route = resolveRoute(ctx, config);
   const maxTokens = positiveInteger(config.maxTokens, DEFAULT_MAX_TOKENS, 'maxTokens');
   const timeoutMs = positiveInteger(config.timeoutMs, DEFAULT_TIMEOUT_MS, 'timeoutMs');
@@ -273,15 +243,4 @@ export function apply(ctx, config = {}) {
       return { styles: listStyles() };
     },
   }), 'inksoul.styles()');
-
-  // The connection service exists only in Web/Desktop composition; headless
-  // profiles load this plugin without it and do not need the browser switch.
-  if (typeof ctx.inject === 'function') {
-    ctx.inject(['connection'], (connectionCtx) => {
-      const dispose = connectionCtx.connection.rpc.handle(RPC_CHANNEL, handleSwitchRpc);
-      return async () => {
-        await dispose();
-      };
-    });
-  }
 }

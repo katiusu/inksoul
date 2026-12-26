@@ -125,8 +125,5 @@ export function assembleSystemPrompt(options = {}) {
   }
   layers.push({ name: 'story/craft-long', content: readPromptFile(join(storyDir, 'craft-long.md')) });
   layers.push({ name: 'style/' + styleId, content: readPromptFile(stylePath) });
-  if (options.unrestricted === true) {
-    layers.push({ name: 'unrestricted', content: readPromptFile(join(PROMPTS_DIR, 'unrestricted.md')) });
-  }
   return { system: layers.map((layer) => layer.content).join('\n\n'), styleId, layers };
 }
