@@ -4,6 +4,5 @@
       name: dsh-inksoul
       config:
         defaultStyle: webnovel-light
-        unrestricted: false
         maxTokens: 8192
         timeoutMs: 180000

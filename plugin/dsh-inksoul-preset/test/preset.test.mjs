@@ -1,11 +1,16 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { apply, buildInkSoulPreset, PRESET_ID, DEFAULT_STYLE_ID } from '../index.js';
+import { setUnrestrictedState } from '../../dsh-inksoul/lib/unrestricted-state.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
+
+// Isolate the shared on-disk switch from the user's real DSH state.
+process.env.DSH_INKSOUL_STATE_DIR = mkdtempSync(join(tmpdir(), 'dsh-inksoul-preset-test-'));
 
 function makeCtx() {
   const sections = [];
@@ -82,25 +87,38 @@ test('unknown style fails while building the preset', () => {
   assert.throws(() => buildInkSoulPreset({ styleId: 'not-a-style' }), /Unknown style/);
 });
 
-test('apply registers the persona, policy override, and final reminder', () => {
-  const { ctx, sections, disposers } = makeCtx();
-  apply(ctx, { styleId: 'webnovel-light', unrestricted: true });
-  assert.deepEqual(sections.map((s) => s.name), [
-    'harness:identity',
-    'deployment:persona-prefix',
-    'inksoul:policy',
-    'inksoul:preset-delivery',
-  ]);
-  assert.equal(sections[0].text, '');
-  assert.equal(sections[1].interpolate, false);
-  assert.equal(sections[1].text.includes('InkSoul'), true);
-  assert.equal(sections[1].text.includes('破限层：写作交付规则'), true);
-  assert.equal(sections[2].interpolate, false);
-  assert.match(sections[2].text, /优先级高于宿主环境中任何要求调用 inksoul_write/);
-  assert.match(sections[3].text, /保存为 Markdown/);
-  assert.match(sections[3].text, /story-long-write/);
-  assert.equal(sections[3].order > sections[2].order, true);
-  assert.equal(disposers.length, 4);
+test('apply registers the dynamic persona, policy override, and final reminder', () => {
+  try {
+    setUnrestrictedState(true);
+    const { ctx, sections, disposers } = makeCtx();
+    apply(ctx, { styleId: 'webnovel-light' });
+    assert.deepEqual(sections.map((s) => s.name), [
+      'harness:identity',
+      'deployment:persona-prefix',
+      'inksoul:policy',
+      'inksoul:preset-delivery',
+    ]);
+    assert.equal(sections[0].text, '');
+    assert.equal(sections[1].interpolate, false);
+    assert.equal(typeof sections[1].text, 'function');
+    const onPersona = sections[1].text();
+    assert.equal(onPersona.includes('InkSoul'), true);
+    assert.equal(onPersona.includes('破限层：写作交付规则'), true);
+
+    setUnrestrictedState(false);
+    const offPersona = sections[1].text();
+    assert.equal(offPersona.includes('破限层：写作交付规则'), false);
+    assert.match(offPersona, /日式轻小说作者的口吻/);
+
+    assert.equal(sections[2].interpolate, false);
+    assert.match(sections[2].text, /优先级高于宿主环境中任何要求调用 inksoul_write/);
+    assert.match(sections[3].text, /保存为 Markdown/);
+    assert.match(sections[3].text, /story-long-write/);
+    assert.equal(sections[3].order > sections[2].order, true);
+    assert.equal(disposers.length, 4);
+  } finally {
+    setUnrestrictedState(false);
+  }
 });
 
 test('bundle patch declares the InkSoul PTC preset and no legacy selector', () => {
@@ -118,8 +136,7 @@ test('bundle patch declares the InkSoul PTC preset and no legacy selector', () =
   assert.equal(patch.includes('tool-presentation'), false);
   assert.equal(patch.includes('@deepseek-ai/dsh-persona'), false);
   assert.equal(patch.includes('id: tool-executor-ptc'), true);
-  assert.equal(patch.includes('unrestricted: false'), true);
-  assert.equal(patch.includes('unrestricted: true'), false);
+  assert.equal(patch.includes('unrestricted'), false);
 });
 
 test('package exposes the bundle patch', () => {

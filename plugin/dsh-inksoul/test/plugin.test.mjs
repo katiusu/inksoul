@@ -1,7 +1,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { mkdtempSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { apply } from '../index.js';
 import { assembleSystemPrompt, listStyles, DEFAULT_STYLE_ID, PromptPackError } from '../lib/prompt.js';
+import { setUnrestrictedState } from '../lib/unrestricted-state.js';
+
+// Isolate the shared on-disk switch from the user's real DSH state.
+process.env.DSH_INKSOUL_STATE_DIR = mkdtempSync(join(tmpdir(), 'dsh-inksoul-test-'));
 
 const CODE_FENCE_JS = String.fromCharCode(96, 96, 96) + 'js';
 const BACKTICK_INK = String.fromCharCode(96) + 'ink' + String.fromCharCode(96);
@@ -221,17 +228,23 @@ test('provider and model can be overridden by config, and missing route is repor
   await assert.rejects(none.registered.get('inksoul_write').execute({ brief: 'x' }, {}), /无法确定模型路由/);
 });
 
-test('plugin unrestricted switch defaults off and explicit true enables the layer', async () => {
-  const off = makeCtx({ chunks: chunksForText('成稿。') });
-  apply(off.ctx, {});
-  await off.registered.get('inksoul_write').execute({ brief: 'x' }, {});
-  assert.equal(off.calls[0].system.includes('破限层：写作交付规则'), false);
+test('plugin unrestricted switch reads the shared state at call time', async () => {
+  try {
+    setUnrestrictedState(false);
+    const live = makeCtx({ chunks: chunksForText('成稿。') });
+    // The old config key is ignored: only the shared switch decides.
+    apply(live.ctx, { unrestricted: true });
+    const tool = live.registered.get('inksoul_write');
+    await tool.execute({ brief: 'x' }, {});
+    assert.equal(live.calls[0].system.includes('破限层：写作交付规则'), false);
 
-  const on = makeCtx({ chunks: chunksForText('成稿。') });
-  apply(on.ctx, { unrestricted: true });
-  await on.registered.get('inksoul_write').execute({ brief: 'x' }, {});
-  assert.equal(on.calls[0].system.includes('破限层：写作交付规则'), true);
-  assert.match(on.calls[0].system, /日式轻小说作者的口吻/);
+    setUnrestrictedState(true);
+    await tool.execute({ brief: 'x' }, {});
+    assert.equal(live.calls[1].system.includes('破限层：写作交付规则'), true);
+    assert.match(live.calls[1].system, /日式轻小说作者的口吻/);
+  } finally {
+    setUnrestrictedState(false);
+  }
 });
 
 test('inksoul_styles reports the bundled style', async () => {
