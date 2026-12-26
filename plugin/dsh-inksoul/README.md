@@ -1,11 +1,21 @@
 # dsh-inksoul
 
-把 InkSoul 的小说写作提示做成 DSH 插件：工具本身只负责组装提示词并通过宿主的 `ctx.llm` 生成成稿，工具调用、程序编排与执行全部复用 DSH 的 PTC（`run_code`）。
+InkSoul 的 DSH 插件包：既提供小说写作工具，也包含名为 **InkSoul** 的 PTC agent 预设。工具本身只负责组装提示词并通过宿主的 `ctx.llm` 生成成稿，工具调用、程序编排与执行全部复用 DSH 的 PTC（`run_code`）。
 
 ## 工具
 
 - `inksoul_write({ brief, style? })`：按 brief 生成一篇完整的纯文本中文小说/轻小说成稿。`brief` 必须写清全部写作要求（题材、人物、篇幅、语气、禁止项、已有原文、重写/续写要求等）。返回 `{ text, style, provider, model, complete, warning? }`。
 - `inksoul_styles()`：列出内置风格 id 与标题。目前只有 `webnovel-light`（日式轻小说口吻、长难句比例、禁精准时间词等）。
+
+## InkSoul 预设（同一包）
+
+从 0.8.3 起，`dsh-inksoul` 同时提供 InkSoul agent 预设，不再需要单独的 `dsh-inksoul-preset` 包：
+
+- `cordis.patch.yml` 同时插入工具插件 `inksoul` 和预设声明 `preset-inksoul`；预设声明使用 `@deepseek-ai/dsh-agent-preset`，id 为 `inksoul`，显示名 **InkSoul**，`order: 28`。
+- 预设的提示词入口是本包的 `preset.js`，通过子路径导出 `dsh-inksoul/preset` 注册；它把 `prompts/agent.md` 与 `assembleSystemPrompt()` 放入 `deployment:persona-prefix`，用 `prompts/policy.md` 覆盖 `inksoul:policy`，并在最后追加 `inksoul:preset-delivery`。
+- 预设只在存在 `agentPresets` 服务的 profile（如 web）中生效；预设行带 `disabled: !!js "!ctx.get('agentPresets')"`，headless 等无该服务的 profile 会直接禁用该行。
+- 预设自带官方 PTC 工具清单（文件、检索、bash、网页、plan、compaction、delegation、goal、ask-user、todo、present、`tool-executor-ptc` 等）。写作流程先按 story 技能完成设定、提纲和细纲，正文由模型本人写并保存为 Markdown；不调用 `inksoul_write`、子代理或脚本代写正文。
+- 安装并重启后，在 web 的预设菜单选择 **InkSoul**，新建会话即可使用。
 
 ## 在 DSH 里使用
 
@@ -25,8 +35,10 @@ console.log(result.text);
 从 npm 安装已发布版本：
 
 ```sh
-dsh plugin --profile web add dsh-inksoul@0.8.2
+dsh plugin --profile web add dsh-inksoul@0.8.3
 ```
+
+安装后 `dsh-inksoul` 一个包即可同时加载写作工具与 **InkSoul** 预设（会在有 agent 预设服务的 profile 中注册）；不再需要单独的 `dsh-inksoul-preset` 包。headless profile 即使安装也只会加载工具插件，预设行会自动禁用。
 
 本地开发时使用 link：
 
@@ -68,7 +80,9 @@ python3 /root/.dsh/plugin-manager.py enable-state dsh-inksoul
 4. `story/craft-long.md`。
 5. `styles/<style>.md`。
 
-不包含旧的 PTC 提示层。旧版 `src/` 中的 QuickJS agent、PTC 沙箱与模型客户端不再被插件使用。
+预设入口（`preset.js`，导出 `dsh-inksoul/preset`）在 `deployment:persona-prefix` 里再追加 `prompts/agent.md` 与上述 `assembleSystemPrompt()` 的结果，并用 `prompts/policy.md` 覆盖 `inksoul:policy`、用 `inksoul:preset-delivery` 做最后提醒；同时清空 `harness:identity` 节。`prompts/agent.md`、`prompts/policy.md` 只供预设使用，不参与 `assembleSystemPrompt()` 的 16 层拼接。
+
+上述 16 层不包含旧的 PTC 提示层；PTC 只由预设在宿主侧作为工具运行环境挂载。旧版 `src/` 中的 QuickJS agent、PTC 沙箱与模型客户端不再被插件使用。
 
 ## 开发与测试
 
@@ -77,7 +91,7 @@ cd /sdcard/Project/InkSoul/plugin/dsh-inksoul
 npm test
 ```
 
-11 个 `node:test` 用例，覆盖提示词组装（层序、纯文本、无旧 PTC 痕迹）、工具注册、默认路由、参数校验、流式拼接与 finish 状态处理、错误/超时/取消、max-tokens 部分输出、配置覆盖、`inksoul_styles` 等。测试全部使用假的 `ctx.llm`，不发起真实模型请求，也不改动用户真实状态。
+17 个 `node:test` 用例（11 个工具与提示词测试 + 6 个预设入口与 bundle 测试），覆盖提示词组装（层序、纯文本、无旧 PTC 痕迹）、工具注册、默认路由、参数校验、流式拼接与 finish 状态处理、错误/超时/取消、max-tokens 部分输出、配置覆盖、`inksoul_styles`，以及 InkSoul 预设的构建、4 个提示词节注册、主 bundle patch 与包导出。测试全部使用假的 `ctx.llm` 和假的 `systemPrompt`，不发起真实模型请求，也不改动用户真实状态。
 
 ## 许可
 

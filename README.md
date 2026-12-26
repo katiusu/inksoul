@@ -4,6 +4,16 @@ InkSoul v2 是一个精简的 PTC（Programmatic Tool Calling）中文网文写�
 
 这个版本是对旧 InkSoul 的完全重写，旧代码保留在 git 主线的历史里；当前主线是 `main`。
 
+## DSH 插件与 InkSoul 预设
+
+`plugin/dsh-inksoul` 是 DSH 插件包（npm 名称 `dsh-inksoul`）：同一包内既提供写作工具 `inksoul_write` / `inksoul_styles`，也提供名为 **InkSoul** 的 PTC agent 预设。0.8.3 起预设随主包的 `cordis.patch.yml` 一起加载，不再单独拆包；预设行只在提供 agent presets 服务的 profile（如 web）中启用，headless 没有该服务会自动跳过。
+
+```sh
+dsh plugin --profile web add dsh-inksoul@0.8.3
+```
+
+安装并重启后，在预设菜单选择 **InkSoul** 开新会话。预设要求先按 story 技能完成设定、提纲和细纲，再写正文；正文由模型本人写并保存为工作区 Markdown。详见 [plugin/dsh-inksoul/README.md](plugin/dsh-inksoul/README.md)。
+
 ## 环境要求
 
 - Node.js >= 20.11（本机实测 v24.19.0）

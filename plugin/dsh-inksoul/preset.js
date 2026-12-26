@@ -1,13 +1,13 @@
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { assembleSystemPrompt } from '../dsh-inksoul/lib/prompt.js';
+import { assembleSystemPrompt, DEFAULT_STYLE_ID } from './lib/prompt.js';
 
 export const name = 'inksoul-preset-prompt';
 export const inject = ['systemPrompt'];
 
 export const PRESET_ID = 'inksoul';
-export const DEFAULT_STYLE_ID = 'webnovel-light';
+export { DEFAULT_STYLE_ID };
 
 const PROMPTS_DIR = join(dirname(fileURLToPath(import.meta.url)), 'prompts');
 const POLICY_ORDER = 9600;

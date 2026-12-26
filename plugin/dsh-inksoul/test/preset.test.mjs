@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { apply, buildInkSoulPreset, PRESET_ID, DEFAULT_STYLE_ID } from '../index.js';
+import { apply, buildInkSoulPreset, PRESET_ID, DEFAULT_STYLE_ID } from '../preset.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -108,9 +108,11 @@ test('bundle patch declares the InkSoul PTC preset and no legacy selector', () =
   for (const needle of [
     'id: preset-inksoul',
     "name: '@deepseek-ai/dsh-agent-preset'",
-    'id: inksoul',
+    'disabled: !!js',
+    "!ctx.get('agentPresets')",
+    '- id: inksoul',
     'name: InkSoul',
-    "name: 'dsh-inksoul-preset'",
+    "name: 'dsh-inksoul/preset'",
     '- id: tool-executor-ptc',
   ]) {
     assert.equal(patch.includes(needle), true, 'patch missing: ' + needle);
@@ -120,9 +122,11 @@ test('bundle patch declares the InkSoul PTC preset and no legacy selector', () =
   assert.equal(patch.includes('id: tool-executor-ptc'), true);
 });
 
-test('package exposes the bundle patch', () => {
+test('package exposes the bundle patch and preset entry', () => {
   const pkg = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8'));
-  assert.equal(pkg.name, 'dsh-inksoul-preset');
+  assert.equal(pkg.name, 'dsh-inksoul');
   assert.equal(pkg.dsh.bundle.patch, './cordis.patch.yml');
   assert.equal(pkg.exports['.'], './index.js');
+  assert.equal(pkg.exports['./preset'], './preset.js');
+  assert.equal(pkg.files.includes('preset.js'), true);
 });
