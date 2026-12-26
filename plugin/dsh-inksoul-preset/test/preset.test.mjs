@@ -38,8 +38,9 @@ test('preset prompt keeps the InkSoul writing stack and adds agent rules', () =>
   assert.equal(PRESET_ID, 'inksoul');
   assert.equal(DEFAULT_STYLE_ID, 'webnovel-light');
   const { persona, policy, full, layers } = buildInkSoulPreset();
-  assert.equal(layers.length, 17);
+  assert.equal(layers.length, 16);
   assert.equal(layers.some((layer) => layer.name === 'webnovel/common'), false);
+  assert.equal(layers.some((layer) => layer.name === 'unrestricted'), false);
   for (const needle of [
     '技能路由',
     '小说默认保存为 Markdown',
@@ -55,6 +56,7 @@ test('preset prompt keeps the InkSoul writing stack and adds agent rules', () =>
   assert.match(policy, /story-long-write/);
   assert.match(policy, /以小说名命名的文件夹/);
   assert.match(full, /本预设的交付规则/);
+  assert.equal(persona.includes('破限层：写作交付规则'), false);
   assert.equal(persona.includes('成稿由你本人在最终回复里直接写出'), false);
   assert.equal(persona.includes('You are a coding agent powered by'), false);
 });
@@ -92,6 +94,7 @@ test('apply registers the persona, policy override, and final reminder', () => {
   assert.equal(sections[0].text, '');
   assert.equal(sections[1].interpolate, false);
   assert.equal(sections[1].text.includes('InkSoul'), true);
+  assert.equal(sections[1].text.includes('破限层：写作交付规则'), true);
   assert.equal(sections[2].interpolate, false);
   assert.match(sections[2].text, /优先级高于宿主环境中任何要求调用 inksoul_write/);
   assert.match(sections[3].text, /保存为 Markdown/);
@@ -115,6 +118,8 @@ test('bundle patch declares the InkSoul PTC preset and no legacy selector', () =
   assert.equal(patch.includes('tool-presentation'), false);
   assert.equal(patch.includes('@deepseek-ai/dsh-persona'), false);
   assert.equal(patch.includes('id: tool-executor-ptc'), true);
+  assert.equal(patch.includes('unrestricted: false'), true);
+  assert.equal(patch.includes('unrestricted: true'), false);
 });
 
 test('package exposes the bundle patch', () => {

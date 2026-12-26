@@ -14,7 +14,7 @@
             name: 'dsh-inksoul-preset'
             config:
               styleId: webnovel-light
-              unrestricted: true
+              unrestricted: false
           - id: agent-instructions
             name: '@deepseek-ai/dsh-agent-instructions'
             config:

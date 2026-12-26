@@ -49,14 +49,14 @@ python3 /root/.dsh/plugin-manager.py enable-state dsh-inksoul
     model: deepseek-flash
     reasoningEffort: high
     defaultStyle: webnovel-light
-    unrestricted: true
+    unrestricted: false
     maxTokens: 8192
     timeoutMs: 180000
 ```
 
 - `provider` / `model` / `reasoningEffort`：可选，覆盖默认路由。
 - `defaultStyle`：调用未传 `style` 时使用的风格，默认 `webnovel-light`。
-- `unrestricted`：是否加载破限层提示，默认 `true`。
+- `unrestricted`：本模块自带的破限层开关，是否加载 `prompts/unrestricted.md`，默认 `false`；只有显式设为 `true` 才会追加。宿主若同时启用 `dsh-unrestricted`，开启本开关会叠加两份破限提示。
 - `maxTokens`：单次生成上限，默认 8192；`timeoutMs`：单次调用总超时，默认 180000 毫秒。
 - 插件不保存任何 API Key 或凭据，模型调用使用 DSH 已配置的 provider 凭据。
 
@@ -69,7 +69,7 @@ python3 /root/.dsh/plugin-manager.py enable-state dsh-inksoul
 3. 12 个 `story/*/SKILL.md` 写作技能。
 4. `story/craft-long.md`。
 5. `styles/<style>.md`。
-6. `unrestricted.md`（可选，去掉 PTC 协议句子的纯文本版）。
+6. `unrestricted.md`（可选；默认不加载，`unrestricted: true` 时追加，去掉 PTC 协议句子的纯文本版）。
 
 不包含旧的 PTC 提示层。旧版 `src/` 中的 QuickJS agent、PTC 沙箱与模型客户端不再被插件使用。
 

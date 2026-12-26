@@ -31,7 +31,7 @@ function readPrompt(name) {
  */
 export function buildInkSoulPreset(options = {}) {
   const styleId = options.styleId ?? DEFAULT_STYLE_ID;
-  const unrestricted = options.unrestricted !== false;
+  const unrestricted = options.unrestricted === true;
   const assembly = assembleSystemPrompt({ styleId, unrestricted });
   const agentLead = readPrompt('agent.md');
   const persona = [agentLead, assembly.system].join('\n\n');

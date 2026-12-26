@@ -20,7 +20,7 @@ DSH 的 **InkSoul** agent 预设：把 InkSoul 的小说写作提示做成一个
 ## 提示词层序
 
 1. `prompts/agent.md`：预设身份、story 技能路由、长篇提纲与细纲要求、Markdown 保存和交付规则、PTC 工具只做辅助。
-2. `dsh-inksoul` 的 `assembleSystemPrompt()`：`base` → `story/GUARD` → 12 个 story 技能 → `craft-long` → `styles/webnovel-light` → `unrestricted`。
+2. `dsh-inksoul` 的 `assembleSystemPrompt()`：`base` → `story/GUARD` → 12 个 story 技能 → `craft-long` → `styles/webnovel-light`；默认到此为止，`unrestricted: true` 时才追加 `unrestricted`。
 3. `prompts/policy.md`：作为 `inksoul:policy` 节（order 9600）覆盖宿主同名节，固定 story 技能流程优先、默认 Markdown 保存、最终回复报告位置。
 4. 一个靠后的 `inksoul:preset-delivery` 节，重申 Markdown 保存、技能流程和不代写正文。
 
@@ -31,8 +31,10 @@ DSH 的 **InkSoul** agent 预设：把 InkSoul 的小说写作提示做成一个
   name: 'dsh-inksoul-preset'
   config:
     styleId: webnovel-light
-    unrestricted: true
+    unrestricted: false
 ```
+
+`unrestricted` 默认 `false`：本模块自带的破限层不加载。需要时把它显式设为 `true`；若宿主同时启用 `dsh-unrestricted`，两层会叠加。
 
 ## 安装（只装 web profile）
 
@@ -54,7 +56,7 @@ cd /sdcard/Project/InkSoul/plugin/dsh-inksoul-preset
 npm test
 ```
 
-测试使用假的 `systemPrompt` 上下文，不发起模型请求；校验 17 层提示词层序、story 技能路由、Markdown 保存规则、4 个系统提示节的注册、打包声明和 PTC 配置。
+测试使用假的 `systemPrompt` 上下文，不发起模型请求；校验默认 16 层提示词（`unrestricted: true` 时 17 层）、story 技能路由、Markdown 保存规则、4 个系统提示节的注册、打包声明和 PTC 配置。
 
 ## 已知边界
 

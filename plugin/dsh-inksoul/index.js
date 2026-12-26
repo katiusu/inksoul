@@ -74,7 +74,7 @@ async function generateStory(ctx, config, args, exec) {
   }
   const brief = args.brief.trim();
   const styleId = validateStyle(args.style, config.defaultStyle);
-  const unrestricted = config.unrestricted !== false;
+  const unrestricted = config.unrestricted === true;
   const { system } = assembleSystemPrompt({ styleId, unrestricted });
   const route = resolveRoute(ctx, config);
   const maxTokens = positiveInteger(config.maxTokens, DEFAULT_MAX_TOKENS, 'maxTokens');

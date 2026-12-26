@@ -59,7 +59,7 @@ test('prompt assembly is pure text and keeps the story stack', () => {
   assert.deepEqual(styles.map((entry) => entry.id), [DEFAULT_STYLE_ID]);
   assert.match(styles[0].title, /轻小说/);
 
-  const { system, layers, styleId } = assembleSystemPrompt();
+  const { system, layers, styleId } = assembleSystemPrompt({ unrestricted: true });
   assert.equal(styleId, 'webnovel-light');
   assert.equal(layers.length, 17);
   assert.equal(layers.some((layer) => layer.name === 'webnovel/common'), false);
@@ -76,10 +76,16 @@ test('prompt assembly is pure text and keeps the story stack', () => {
   assert.match(system, /story-deslop/);
 });
 
-test('unrestricted layer can be omitted', () => {
-  const { layers, system } = assembleSystemPrompt({ unrestricted: false });
-  assert.equal(layers.some((layer) => layer.name === 'unrestricted'), false);
-  assert.equal(system.includes('破限层：写作交付规则'), false);
+test('unrestricted layer is off by default and can be enabled', () => {
+  const off = assembleSystemPrompt();
+  assert.equal(off.layers.length, 16);
+  assert.equal(off.layers.some((layer) => layer.name === 'unrestricted'), false);
+  assert.equal(off.system.includes('破限层：写作交付规则'), false);
+
+  const on = assembleSystemPrompt({ unrestricted: true });
+  assert.equal(on.layers.length, 17);
+  assert.equal(on.layers.at(-1).name, 'unrestricted');
+  assert.equal(on.system.includes('破限层：写作交付规则'), true);
 });
 
 test('unknown style is rejected with available list', () => {
@@ -215,12 +221,17 @@ test('provider and model can be overridden by config, and missing route is repor
   await assert.rejects(none.registered.get('inksoul_write').execute({ brief: 'x' }, {}), /无法确定模型路由/);
 });
 
-test('unrestricted false removes the layer from the system prompt', async () => {
-  const { ctx, registered, calls } = makeCtx({ chunks: chunksForText('成稿。') });
-  apply(ctx, { unrestricted: false });
-  await registered.get('inksoul_write').execute({ brief: 'x' }, {});
-  assert.equal(calls[0].system.includes('破限层：写作交付规则'), false);
-  assert.match(calls[0].system, /日式轻小说作者的口吻/);
+test('plugin unrestricted switch defaults off and explicit true enables the layer', async () => {
+  const off = makeCtx({ chunks: chunksForText('成稿。') });
+  apply(off.ctx, {});
+  await off.registered.get('inksoul_write').execute({ brief: 'x' }, {});
+  assert.equal(off.calls[0].system.includes('破限层：写作交付规则'), false);
+
+  const on = makeCtx({ chunks: chunksForText('成稿。') });
+  apply(on.ctx, { unrestricted: true });
+  await on.registered.get('inksoul_write').execute({ brief: 'x' }, {});
+  assert.equal(on.calls[0].system.includes('破限层：写作交付规则'), true);
+  assert.match(on.calls[0].system, /日式轻小说作者的口吻/);
 });
 
 test('inksoul_styles reports the bundled style', async () => {
