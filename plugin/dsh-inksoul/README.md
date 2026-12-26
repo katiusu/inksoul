@@ -25,7 +25,7 @@ console.log(result.text);
 从 npm 安装已发布版本：
 
 ```sh
-dsh plugin --profile web add dsh-inksoul@0.8.0
+dsh plugin --profile web add dsh-inksoul@0.8.1
 ```
 
 本地开发时使用 link：
