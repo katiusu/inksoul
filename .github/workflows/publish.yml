@@ -14,7 +14,7 @@ on:
       version:
         description: "version to point at (dist-tag task only)"
         required: false
-        default: "0.8.1"
+        default: "0.8.2"
 
 permissions:
   contents: read
