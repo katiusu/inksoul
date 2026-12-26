@@ -1,8 +1,25 @@
 {
   "name": "dsh-inksoul",
-  "version": "2.0.0",
+  "version": "0.8.0",
   "description": "InkSoul writing plugin for DSH: a light-novel prompt stack exposed as tools for the DSH PTC runtime.",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/katiusu/inksoul.git",
+    "directory": "plugin/dsh-inksoul"
+  },
+  "homepage": "https://github.com/katiusu/inksoul#readme",
+  "bugs": {
+    "url": "https://github.com/katiusu/inksoul/issues"
+  },
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "deepseek-harness",
+    "writing",
+    "chinese",
+    "webnovel"
+  ],
   "type": "module",
   "main": "index.js",
   "exports": {

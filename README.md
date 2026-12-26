@@ -2,7 +2,7 @@
 
 InkSoul v2 是一个精简的 PTC（Programmatic Tool Calling）中文网文写作运行时：模型每一轮只返回一段 JavaScript 程序，程序在 QuickJS 沙箱里通过 `ink` 的四个同步函数读取题目与参考资料、写入草稿并最终交付成稿。它自带默认的风格层、写作题目所需的破限层，以及除 `story-deslop` 之外的 story 技能文本。
 
-这个版本是对旧 InkSoul 的完全重写，旧代码保留在 git 主线的历史里；当前开发分支是 `rebuild/ink2`。
+这个版本是对旧 InkSoul 的完全重写，旧代码保留在 git 主线的历史里；当前主线是 `main`。
 
 ## 环境要求
 

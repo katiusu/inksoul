@@ -22,6 +22,14 @@ console.log(result.text);
 
 ## 安装
 
+从 npm 安装已发布版本：
+
+```sh
+dsh plugin --profile web add dsh-inksoul@0.8.0
+```
+
+本地开发时使用 link：
+
 ```sh
 dsh plugin --profile web add link:/sdcard/Project/InkSoul/plugin/dsh-inksoul
 python3 /root/.dsh/plugin-manager.py enable-state dsh-inksoul
