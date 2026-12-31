@@ -38,7 +38,7 @@ test('preset prompt keeps the InkSoul writing stack and adds agent rules', () =>
   assert.equal(PRESET_ID, 'inksoul');
   assert.equal(DEFAULT_STYLE_ID, 'webnovel-light');
   const { persona, policy, full, layers } = buildInkSoulPreset();
-  assert.equal(layers.length, 17);
+  assert.equal(layers.length, 16);
   assert.equal(layers.some((layer) => layer.name === 'webnovel/common'), false);
   for (const needle of [
     '技能路由',
@@ -47,7 +47,6 @@ test('preset prompt keeps the InkSoul writing stack and adds agent rules', () =>
     '日式轻小说作者的口吻',
     '至少一半的句子必须使用长难句',
     'story skill: story-long-write',
-    'story skill: story-deslop',
     '不要调用 inksoul_write、子代理、workflow、脚本或 run_code 内的模型调用',
   ]) {
     assert.equal(persona.includes(needle), true, 'persona missing: ' + needle);

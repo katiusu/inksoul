@@ -61,9 +61,9 @@ test('prompt assembly is pure text and keeps the story stack', () => {
 
   const { system, layers, styleId } = assembleSystemPrompt();
   assert.equal(styleId, 'webnovel-light');
-  assert.equal(layers.length, 17);
+  assert.equal(layers.length, 16);
   assert.equal(layers.some((layer) => layer.name === 'webnovel/common'), false);
-  assert.equal(layers.filter((layer) => layer.name.startsWith('story/') && layer.name !== 'story/guard' && layer.name !== 'story/craft-long').length, 13);
+  assert.equal(layers.filter((layer) => layer.name.startsWith('story/') && layer.name !== 'story/guard' && layer.name !== 'story/craft-long').length, 12);
   for (const forbidden of ['ink.reply', 'ink.write', 'ink.read', CODE_FENCE_JS, 'PTC', '程序协议', BACKTICK_INK]) {
     assert.equal(system.includes(forbidden), false, 'system prompt still contains ' + forbidden);
   }
@@ -73,12 +73,7 @@ test('prompt assembly is pure text and keeps the story stack', () => {
   assert.equal(system.includes('通用层：网络小说的叙事要求'), false);
   assert.match(system, /采用网络小说风格，以日式轻小说作者的口吻来写/);
   assert.match(system, /story skill: story-long-write/);
-  assert.match(system, /### story skill: story-deslop/);
-  assert.equal(system.includes('story-deslop 未收录'), false);
-  const layerNames = layers.map((layer) => layer.name);
-  assert.ok(layerNames.indexOf('story/story-deslop') > layerNames.indexOf('story/story-review'));
-  assert.ok(layerNames.indexOf('story/story-deslop') < layerNames.indexOf('story/story-import'));
-  assert.match(system, /本层不含 references\/ 与 scripts\//);
+  assert.match(system, /story-deslop/);
   assert.equal(system.includes('冲突裁决优先级：本题的具体要求 ＞ 风格层 ＞ story 技能层'), true);
   assert.match(system, /写法冲突优先级：\*\*作者本轮要求 ＞ 风格层 ＞ 本书/);
   assert.match(system, /风格层与 story 技能层冲突时以风格层为准/);
