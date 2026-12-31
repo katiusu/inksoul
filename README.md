@@ -21,7 +21,7 @@ dsh plugin --profile web add dsh-inksoul@0.8.3
 
 ### InkSoul 预设（推荐）
 
-预设自带 DSH 的 PTC 工具清单（文件、检索、bash、网页、plan、compaction、delegation、goal、ask-user、todo、present、`tool-executor-ptc` 等），并接入 InkSoul 的 16 层写作提示词。
+预设自带 DSH 的 PTC 工具清单（文件、检索、bash、网页、plan、compaction、delegation、goal、ask-user、todo、present、`tool-executor-ptc` 等），并接入 InkSoul 的 17 层写作提示词。
 
 写作任务默认走 story 流程：
 
@@ -53,7 +53,7 @@ console.log(result.text);
 - 除人物对话外，不出现没有意义的数字；
 - 至少一半句子使用长难句，且长难句要有从句、修饰成分或逻辑连接支撑，不能靠逗号串联大量短句冒充。
 
-插件提示词共 16 层：`base.md` → `story/GUARD.md` → 12 个 story 技能 → `story/craft-long.md` → `styles/webnovel-light.md`。预设入口会在此基础上追加 `prompts/agent.md` 与 `prompts/policy.md`。
+插件提示词共 17 层：`base.md` → `story/GUARD.md` → 13 个 story 技能 → `story/craft-long.md` → `styles/webnovel-light.md`。预设入口会在此基础上追加 `prompts/agent.md` 与 `prompts/policy.md`。
 
 ## 插件配置
 
