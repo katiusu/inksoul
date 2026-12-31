@@ -70,15 +70,17 @@ console.log(result.text);
 
 ## 提示词结构
 
-`lib/prompt.js` 按以下层序组装，当前唯一内置风格 `webnovel-light` 下共 16 层：
+`lib/prompt.js` 按以下层序组装，当前唯一内置风格 `webnovel-light` 下共 17 层：
 
 1. `prompts/base.md`：纯文本写作运行时（不要求代码块，直接交完整成稿）。
 2. `prompts/story/GUARD.md`：说明 story 技能是工作流程依据；技能缺少 `references/`、`scripts/`、子代理时，用主会话能力完成等价步骤。
-3. 12 个 `prompts/story/*/SKILL.md` 写作技能。
+3. 13 个 `prompts/story/*/SKILL.md` 写作技能。
 4. `prompts/story/craft-long.md`。
 5. `prompts/styles/<style>.md`（当前为 `webnovel-light.md`）。
 
-`prompts/agent.md`、`prompts/policy.md` 只供预设使用，不参与上述 16 层拼接。
+其中 story-deslop 为精简版，只含 SKILL.md，不含上游 references/ 与 scripts/。
+
+`prompts/agent.md`、`prompts/policy.md` 只供预设使用，不参与上述 17 层拼接。
 
 当前风格层 `webnovel-light`：
 
