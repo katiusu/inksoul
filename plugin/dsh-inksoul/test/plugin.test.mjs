@@ -74,6 +74,9 @@ test('prompt assembly is pure text and keeps the story stack', () => {
   assert.match(system, /采用网络小说风格，以日式轻小说作者的口吻来写/);
   assert.match(system, /story skill: story-long-write/);
   assert.match(system, /story-deslop/);
+  assert.equal(system.includes('冲突裁决优先级：本题的具体要求 ＞ 风格层 ＞ story 技能层'), true);
+  assert.match(system, /写法冲突优先级：\*\*作者本轮要求 ＞ 风格层 ＞ 本书/);
+  assert.match(system, /风格层与 story 技能层冲突时以风格层为准/);
 });
 
 test('unknown style is rejected with available list', () => {
