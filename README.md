@@ -12,7 +12,7 @@ InkSoul 是一个面向 **DeepSeek Harness（DSH）** 的中文网文写作插�
 ## 安装
 
 ```sh
-dsh plugin --profile web add dsh-inksoul@0.8.3
+dsh plugin --profile web add dsh-inksoul@0.8.4
 ```
 
 重启 DSH Web 后，在预设菜单选择 **InkSoul** 新建会话即可。`dsh-inksoul` 只在存在 `agentPresets` 服务的 profile（如 web）中启用预设；headless 等 profile 只加载写作工具。
