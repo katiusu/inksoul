@@ -67,11 +67,11 @@ test('prompt assembly is pure text and keeps the story stack', () => {
   for (const forbidden of ['ink.reply', 'ink.write', 'ink.read', CODE_FENCE_JS, 'PTC', '程序协议', BACKTICK_INK]) {
     assert.equal(system.includes(forbidden), false, 'system prompt still contains ' + forbidden);
   }
-  for (const required of ['至少一半的句子必须使用长难句', '凌晨两点半', '日式轻小说作者的口吻']) {
+  for (const required of ['所有网络小说都必须采用日本轻小说的风格来写', '不是生搬硬套日本轻小说的套路', '凌晨两点半']) {
     assert.equal(system.includes(required), true, 'missing prompt text: ' + required);
   }
   assert.equal(system.includes('通用层：网络小说的叙事要求'), false);
-  assert.match(system, /采用网络小说风格，以日式轻小说作者的口吻来写/);
+  assert.match(system, /所有网络小说都必须采用日本轻小说的风格来写/);
   assert.match(system, /story skill: story-long-write/);
   assert.equal(system.includes('story-deslop'), false, 'system prompt still mentions story-deslop');
   assert.equal(system.includes('冲突裁决优先级：本题的具体要求 ＞ 风格层 ＞ story 技能层'), true);
@@ -120,7 +120,7 @@ test('inksoul_write calls the host llm with pure-text system prompt and returns 
   assert.equal(request.maxTokens, 8192);
   assert.equal(request.temperature, undefined);
   assert.deepEqual(request.messages, [{ role: 'user', content: [{ type: 'text', text: brief }] }]);
-  assert.match(request.system, /日式轻小说作者的口吻/);
+  assert.match(request.system, /日本轻小说作者的叙述方式/);
   assert.equal(request.system.includes(CODE_FENCE_JS), false);
   assert.equal(request.signal instanceof AbortSignal, true);
   assert.deepEqual(tool.output.render({}, result), [{ type: 'text', text: '第一段正文。\n\n第二段正文。' }]);
@@ -134,7 +134,7 @@ test('brief is trimmed but otherwise passed through, style defaults and explicit
   await tool.execute({ brief: '题目：另一个上午', style: 'webnovel-light' });
   assert.equal(calls[0].messages[0].content[0].text, '题目：一个很普通的上午');
   assert.equal(calls[1].messages[0].content[0].text, '题目：另一个上午');
-  assert.match(calls[0].system, /至少一半的句子必须使用长难句/);
+  assert.match(calls[0].system, /不是生搬硬套日本轻小说的套路/);
 });
 
 test('invalid arguments and unknown style fail before any model call', async () => {
@@ -218,6 +218,6 @@ test('inksoul_styles reports the bundled style', async () => {
   const result = await registered.get('inksoul_styles').execute({}, {});
   assert.equal(result.styles.length, 1);
   assert.equal(result.styles[0].id, 'webnovel-light');
-  assert.match(result.styles[0].title, /日式轻小说/);
+  assert.match(result.styles[0].title, /日本轻小说/);
   assert.match(registered.get('inksoul_styles').output.render({}, result)[0].text, /webnovel-light/);
 });

@@ -44,8 +44,8 @@ test('preset prompt keeps the InkSoul writing stack and adds agent rules', () =>
     '技能路由',
     '小说默认保存为 Markdown',
     '以小说名命名的文件夹',
-    '日式轻小说作者的口吻',
-    '至少一半的句子必须使用长难句',
+    '日本轻小说作者的叙述方式',
+    '所有网络小说都必须采用日本轻小说的风格来写',
     'story skill: story-long-write',
     '不要调用 inksoul_write、子代理、workflow、脚本或 run_code 内的模型调用',
   ]) {
@@ -63,14 +63,14 @@ test('style layer keeps the fixed style parameters', () => {
   const { persona, layers } = buildInkSoulPreset();
   const names = layers.map((layer) => layer.name);
   assert.equal(names.includes('webnovel/common'), false);
-  assert.equal(persona.includes('采用网络小说风格，以日式轻小说作者的口吻来写'), true);
+  assert.equal(persona.includes('所有网络小说都必须采用日本轻小说的风格来写'), true);
   assert.equal(persona.includes('在通用网文叙事层之上'), false);
   for (const needle of [
     '不要强制性地加入修辞手法',
     '不要出现任何指示精准时间的词语',
     '除了人物对话之外，不要出现没有意义的数字',
-    '至少一半的句子必须使用长难句',
-    '不能靠逗号把大量短句串在一起冒充长难句',
+    '所有网络小说都必须采用日本轻小说的风格来写',
+    '不是生搬硬套日本轻小说的套路',
   ]) {
     assert.equal(persona.includes(needle), true, 'fixed style parameter missing: ' + needle);
   }
@@ -93,7 +93,7 @@ test('apply registers the persona, policy override, and final reminder', () => {
   assert.equal(sections[1].interpolate, false);
   assert.equal(typeof sections[1].text, 'string');
   assert.equal(sections[1].text.includes('InkSoul'), true);
-  assert.match(sections[1].text, /日式轻小说作者的口吻/);
+  assert.match(sections[1].text, /日本轻小说作者的叙述方式/);
 
   assert.equal(sections[2].interpolate, false);
   assert.match(sections[2].text, /优先级高于宿主环境中任何要求调用 inksoul_write/);

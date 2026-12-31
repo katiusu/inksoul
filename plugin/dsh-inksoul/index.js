@@ -10,7 +10,7 @@ const POLICY = `## InkSoul 小说写作工具
 
 当用户明确要求写中文小说、故事，尤其是需要完整成稿的网络小说或轻小说时，使用 \`inksoul_write\`：把用户的全部要求（题材、角色、篇幅、语气、禁止项、已有原文等）写进 brief，工具会用 InkSoul 的专用文风提示生成纯文本成稿并返回 text。拿到成稿后直接完整交付，不要二次改写、压缩或附带工具内部信息；只有用户明确要求修改时才重新调用，并把修改要求写清楚。
 
-如果用户只想讨论想法、列提纲、点评自己的文稿或明确要求不要重写，按用户的要求处理。风格 id 可用 \`inksoul_styles\` 查看；默认的 webnovel-light 已覆盖日式轻小说口吻与长句比例等要求。`;
+如果用户只想讨论想法、列提纲、点评自己的文稿或明确要求不要重写，按用户的要求处理。风格 id 可用 \`inksoul_styles\` 查看；默认的 webnovel-light 已覆盖日本轻小说风格等要求。`;
 
 function positiveInteger(value, fallback, label) {
   if (value === undefined) return fallback;
