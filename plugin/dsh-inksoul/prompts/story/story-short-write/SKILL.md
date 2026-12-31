@@ -62,4 +62,4 @@ metadata: {"openclaw":{"source":"https://github.com/zenstory-ai/oh-story"}}
 
 ## 流程衔接
 
-拆书 → `/story-short-analyze`；深度去味 → `/story-deslop`；审稿 → `/story-review`；扫榜 → `/story-short-scan`；上架 → `/story-publish`；超 2 万字改长篇 → `/story-long-write`。
+拆书 → `/story-short-analyze`；审稿 → `/story-review`；扫榜 → `/story-short-scan`；上架 → `/story-publish`；超 2 万字改长篇 → `/story-long-write`。

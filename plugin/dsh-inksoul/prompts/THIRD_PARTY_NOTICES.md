@@ -9,7 +9,7 @@ The skill texts under prompts/story/ (except GUARD.md and craft-long.md) come fr
 - oh-story-dsh v0.2.1, MIT, Copyright (c) 2026 worldwonderer; original license in prompts/story/OH-STORY-DSH-LICENSE.
 - oh-story-claudecode, https://github.com/zenstory-ai/oh-story-claudecode, MIT, Copyright (c) 2025-2026 oh-story-claudecode; original license in prompts/story/OH-STORY-LICENSE.upstream.
 
-Included: the twelve story-* skills other than story-deslop, plus prompts/story/craft-long.md, extracted from oh-story-dsh story-long-write/references/flow-drafting.md. story-deslop is intentionally excluded from InkSoul.
+Included: the twelve story-* skills, plus prompts/story/craft-long.md, extracted from oh-story-dsh story-long-write/references/flow-drafting.md.
 
 ## Runtime dependency
 

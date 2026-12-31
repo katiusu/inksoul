@@ -27,8 +27,6 @@ const STORY_SKILL_ORDER = [
   'story-long-scan',
   'story-short-scan',
 ];
-const EXCLUDED_STORY_SKILLS = new Set(['story-deslop']);
-
 function readPromptFile(path) {
   let info;
   try {
@@ -57,12 +55,11 @@ function storySkillNames(storyDir) {
     .map((entry) => entry.name);
   const names = [];
   for (const name of STORY_SKILL_ORDER) {
-    if (EXCLUDED_STORY_SKILLS.has(name)) continue;
     if (!present.includes(name)) throw new PromptPackError('Missing bundled story skill: ' + name);
     names.push(name);
   }
   for (const name of present.sort()) {
-    if (!STORY_SKILL_ORDER.includes(name) && !EXCLUDED_STORY_SKILLS.has(name)) names.push(name);
+    if (!STORY_SKILL_ORDER.includes(name)) names.push(name);
   }
   return names;
 }

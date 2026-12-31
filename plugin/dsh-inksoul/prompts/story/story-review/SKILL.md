@@ -8,7 +8,7 @@ metadata: {"openclaw":{"source":"https://github.com/zenstory-ai/oh-story"}}
 
 > 版本：先读项目根 `.story-deployed` 的 `agents_version`。与本版 `agents_version: 51` 不一致时（缺失/非整数/小于或大于 51）**照常按当前宿主角色来源检查并 spawn**，只在「这次怎么审的」用一句白话提示更新（小于 51 提示跑 `/story-setup` 后新开会话，ZCode 先更新插件；大于 51 额外提示先更新 oh-story，勿旧版降级覆盖）。版本提示不触发降级。
 
-**定位**：查「故事好不好看、逻不逻辑、留不留人、设不设崩」——专审商业毒点、首屏滑走、卖点节奏钩子、人物 OOC/CP 张力、跨章事实与伏笔一致性；只给诊断和最小修改方向，不动正文（可修订长篇追踪）。**表层文字、AI 腔、标点与竖屏排版归 `/story-deslop`，本 skill 不做表层文字 S1–S4 定级。** **黄金顺序**：先 `/story-review` 定剧情与逻辑，再 `/story-deslop` 磨文笔去 AI 味。
+**定位**：查「故事好不好看、逻不逻辑、留不留人、设不设崩」——专审商业毒点、首屏滑走、卖点节奏钩子、人物 OOC/CP 张力、跨章事实与伏笔一致性；只给诊断和最小修改方向，不动正文（可修订长篇追踪）。**本 skill 不做表层文字、AI 腔、标点与竖屏排版的 S1–S4 定级。**
 
 **执行铁律：审查只管挑毛病，不为原稿背书；脚本体检通过不代替故事与逻辑审查。**
 
@@ -47,7 +47,6 @@ metadata: {"openclaw":{"source":"https://github.com/zenstory-ai/oh-story"}}
 | 用途 | 规范路径 |
 |---|---|
 | 通用内容 rubric | `story-review/references/quality-rubric.md` |
-| 短篇卖点保护与覆盖 | `story-review/references/short-deslop.md` |
 | 平台 rubric | `story-review/references/rubrics/{fanqie,qidian,female,zhihu,short-shuang}.md` |
 | 轻量体检脚本 | `story-review/scripts/check-degeneration.js` · `story-review/scripts/check-ai-patterns.js` |
 
@@ -71,7 +70,7 @@ metadata: {"openclaw":{"source":"https://github.com/zenstory-ai/oh-story"}}
 - 设定一致性：守规则、时间线、物件流转、知情边界、数值与常识（S1/S2）
 - 伏笔状态：状态可追踪；密度仅提示，致混乱升 S2+
 
-平台 fallback：番茄/七猫长篇（150 字立危机、快对话、禁境界表）；起点长篇（设定融冲突、升级清晰、长线钩）；女频/晋江（去爹味控制、女主主体反雌竞、物件情绪悬崖）；知乎盐言（150–300 字导语直续、第一人称吐槽、32%–44% 折页）；商业短篇（直入冲突、32%–44% 卡点留底牌、明账清算）。表层文字与 AI 味交 `/story-deslop`。
+平台 fallback：番茄/七猫长篇（150 字立危机、快对话、禁境界表）；起点长篇（设定融冲突、升级清晰、长线钩）；女频/晋江（去爹味控制、女主主体反雌竞、物件情绪悬崖）；知乎盐言（150–300 字导语直续、第一人称吐槽、32%–44% 折页）；商业短篇（直入冲突、32%–44% 卡点留底牌、明账清算）。
 
 ## Phase 1：收集待审查内容与场景分流
 
@@ -92,14 +91,14 @@ metadata: {"openclaw":{"source":"https://github.com/zenstory-ai/oh-story"}}
 | 短篇 | 知乎盐言（也写作盐选） | `story-review/references/rubrics/zhihu.md`（女频按需并叠 `story-review/references/rubrics/female.md`） |
 | 短篇 | 番茄、七猫、黑岩、小程序、点众、未定、没写 | `story-review/references/rubrics/short-shuang.md`（女频按需并叠 `story-review/references/rubrics/female.md`） |
 
-   短篇同时必读 `story-review/references/short-deslop.md`（保护短篇常见桥段与爽虐卖点，不拿慢热标准误判），并按 `设定.md`「平台基调」核导语与人称。同步提取本书已选题材包名（长篇读 `设定/题材定位.md`「题材参考包」，短篇读 `设定.md`「题材」），连同已加载标准压成 5–12 条审查基准包摘要供 solo/子 Agent 共用。
+   短篇同时按 `设定.md`「平台基调」核导语与人称。同步提取本书已选题材包名（长篇读 `设定/题材定位.md`「题材参考包」，短篇读 `设定.md`「题材」），连同已加载标准压成 5–12 条审查基准包摘要供 solo/子 Agent 共用。
 4. **轻量确定性体检（只报告不改稿；大纲/卷纲跳过）**：含本地正文路径时运行本 skill 轻量命令（短篇仅当 `正文.md` 同目录有 `设定.md`、`小节大纲.md` 或 `题材与大纲.md` 才能自动识别，其他短篇显式传 `--mode=short`，分模式运行）：
    ```bash
    node scripts/check-degeneration.js --check --fail-on=blocking <正文文件...>
    node scripts/check-ai-patterns.js --summary --mode=auto <正文文件...>
    ```
    - `check-degeneration.js` 命中的 blocking 硬退化（逐行/长句复读、截断、乱码/占位/拒绝语、正文粗体残留、tier1 工程词）逐条排在「必须改」最前，不计入条数上限；有硬退化不得判「可以发」。脚本报错或正文不可读须列明未检范围，不得当作零命中；
-   - `check-ai-patterns.js --summary` 仅提取计数并在报告末尾附 1 行白话提示「文字检查有 N 条提示，剧情定稿后可跑 `/story-deslop`」，**不再对表层文字/标点/排版做 S1–S4 定级**；
+   - `check-ai-patterns.js --summary` 仅提取计数，**不再对表层文字/标点/排版做 S1–S4 定级**；
    - `story-review` 不改正文、设定或大纲；仅 full/lean 追踪维护可动 `追踪/`，分批可写 **.story-review/state.md**。
 
 ## 统一 Findings Schema
@@ -126,4 +125,4 @@ metadata: {"openclaw":{"source":"https://github.com/zenstory-ai/oh-story"}}
 
 ## 流程衔接
 
-改剧情、大纲或人设转 `/story-long-write` 或 `/story-short-write`；剧情定稿后磨文笔、去 AI 味与整标点排版转 `/story-deslop`。
+改剧情、大纲或人设转 `/story-long-write` 或 `/story-short-write`。
