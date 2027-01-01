@@ -1,6 +1,6 @@
 {
   "name": "dsh-inksoul",
-  "version": "0.8.4",
+  "version": "0.8.5",
   "description": "面向中文网文写作的 DSH 插件：InkSoul PTC agent 预设与 inksoul_write 写作工具。",
   "license": "MIT",
   "repository": {

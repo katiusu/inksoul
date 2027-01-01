@@ -12,7 +12,7 @@ InkSoul 是面向 DeepSeek Harness（DSH）的中文网文写作插件，目标�
 ## 安装
 
 ```sh
-dsh plugin --profile web add dsh-inksoul@0.8.4
+dsh plugin --profile web add dsh-inksoul@0.8.5
 ```
 
 重启 DSH Web 后，在预设菜单选择 **InkSoul** 新建会话即可使用。`cordis.patch.yml` 会在同一个包里同时注册写作工具插件 `inksoul` 与预设 `preset-inksoul`。
